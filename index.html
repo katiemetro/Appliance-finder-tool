@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Depot Appliance Finder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .bg-hd-orange { background-color: #F96302; }
+        .text-hd-orange { color: #F96302; }
+        .border-hd-orange { border-color: #F96302; }
+        .hover-hd-orange:hover { background-color: #d85502; }
+        
+        /* Custom Radio Button Styling for Appliance Selector */
+        .appliance-radio:checked + label {
+            background-color: #fff;
+            border-color: #F96302;
+            color: #F96302;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .appliance-radio:checked + label i {
+            color: #F96302;
+        }
+
+        .input-group:focus-within label { color: #F96302; }
+        .input-group:focus-within input {
+            border-color: #F96302;
+            box-shadow: 0 0 0 1px #F96302;
+        }
+
+        /* Fade animation */
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Main Header -->
+    <nav class="bg-hd-orange shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3 text-white">
+                <div class="border-2 border-white p-1 px-2 font-black text-lg tracking-tighter leading-none">
+                    THE<br>HOME<br>DEPOT
+                </div>
+                <span class="text-lg font-bold tracking-wide hidden sm:block">Appliance Finder</span>
+            </div>
+            <div class="text-white/90 text-sm font-medium">
+                Fit & Finder Tool
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-8">
+        <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-xl overflow-hidden">
+            
+            <!-- Appliance Type Selector -->
+            <div class="bg-gray-100 p-2 grid grid-cols-4 gap-2">
+                <!-- Fridge -->
+                <div class="relative">
+                    <input type="radio" name="appliance" id="type-fridge" class="appliance-radio hidden" value="fridge" checked onchange="updateMode()">
+                    <label for="type-fridge" class="flex flex-col items-center justify-center p-3 rounded cursor-pointer border-2 border-transparent hover:bg-gray-200 transition h-24 text-gray-500">
+                        <i class="fas fa-snowflake text-2xl mb-2"></i>
+                        <span class="text-xs font-bold uppercase">Fridge</span>
+                    </label>
+                </div>
+                <!-- Microwave -->
+                <div class="relative">
+                    <input type="radio" name="appliance" id="type-micro" class="appliance-radio hidden" value="microwave" onchange="updateMode()">
+                    <label for="type-micro" class="flex flex-col items-center justify-center p-3 rounded cursor-pointer border-2 border-transparent hover:bg-gray-200 transition h-24 text-gray-500">
+                        <i class="fas fa-microchip text-2xl mb-2"></i> <!-- using microchip as microwave generic or box -->
+                        <span class="text-xs font-bold uppercase">Microwave</span>
+                    </label>
+                </div>
+                <!-- Stove -->
+                <div class="relative">
+                    <input type="radio" name="appliance" id="type-stove" class="appliance-radio hidden" value="stove" onchange="updateMode()">
+                    <label for="type-stove" class="flex flex-col items-center justify-center p-3 rounded cursor-pointer border-2 border-transparent hover:bg-gray-200 transition h-24 text-gray-500">
+                        <i class="fas fa-burn text-2xl mb-2"></i>
+                        <span class="text-xs font-bold uppercase">Stove</span>
+                    </label>
+                </div>
+                <!-- Dishwasher -->
+                <div class="relative">
+                    <input type="radio" name="appliance" id="type-dishwasher" class="appliance-radio hidden" value="dishwasher" onchange="updateMode()">
+                    <label for="type-dishwasher" class="flex flex-col items-center justify-center p-3 rounded cursor-pointer border-2 border-transparent hover:bg-gray-200 transition h-24 text-gray-500">
+                        <i class="fas fa-sink text-2xl mb-2"></i>
+                        <span class="text-xs font-bold uppercase">Dishwasher</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div class="p-6 md:p-8 space-y-6">
+                
+                <div class="border-b pb-4">
+                    <h2 id="header-title" class="text-2xl font-bold text-gray-800">Refrigerator Sizing</h2>
+                    <p id="header-desc" class="text-gray-500 text-sm mt-1">Enter your cutout dimensions.</p>
+                </div>
+
+                <!-- Input Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="input-group">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cutout Height (in)</label>
+                        <input type="number" id="height" class="w-full px-4 py-3 border-2 border-gray-300 rounded font-bold text-gray-800 focus:outline-none transition-colors" placeholder="Height">
+                    </div>
+                    <div class="input-group">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cutout Width (in)</label>
+                        <input type="number" id="width" class="w-full px-4 py-3 border-2 border-gray-300 rounded font-bold text-gray-800 focus:outline-none transition-colors" placeholder="Width">
+                    </div>
+                    <div class="input-group">
+                        <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Cutout Depth (in)</label>
+                        <input type="number" id="depth" class="w-full px-4 py-3 border-2 border-gray-300 rounded font-bold text-gray-800 focus:outline-none transition-colors" placeholder="Depth">
+                    </div>
+                </div>
+
+                <!-- Dynamic Logic Hint -->
+                <div id="logic-hint" class="bg-orange-50 p-4 rounded border border-orange-100 flex gap-3 items-start">
+                    <i class="fas fa-info-circle text-hd-orange mt-1"></i>
+                    <p class="text-sm text-gray-700" id="hint-text">
+                        We automatically subtract 1 inch for air clearance.
+                    </p>
+                </div>
+
+                <!-- Action Buttons Group -->
+                <div class="space-y-3">
+                    <!-- Main Calculate Button -->
+                    <button onclick="findMatches()" class="w-full bg-hd-orange text-white font-bold py-4 rounded shadow hover-hd-orange transition transform active:scale-[0.99] text-lg uppercase tracking-wide flex justify-center items-center gap-2">
+                        <span>Find Matching Models</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-panel" class="hidden bg-gray-100 border-t border-gray-200 p-6 md:p-8 fade-in">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <div class="flex justify-between items-start border-b pb-4 mb-4">
+                        <div>
+                            <div class="text-xs font-bold text-gray-400 uppercase">Best Fit Category</div>
+                            <div class="text-2xl font-black text-hd-orange" id="result-category">Standard Size</div>
+                        </div>
+                        <div class="text-right hidden sm:block">
+                            <div class="text-xs font-bold text-gray-400 uppercase">Search Terms</div>
+                            <div class="text-sm font-mono bg-gray-100 px-2 py-1 rounded mt-1" id="search-preview">...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <a id="btn-shop-exact" href="#" target="_blank" class="flex items-center justify-between bg-hd-orange text-white p-4 rounded font-bold hover:bg-orange-700 transition shadow-md group">
+                            <span>Shop Exact Matches</span>
+                            <i class="fas fa-external-link-alt group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        <a id="btn-shop-all" href="#" target="_blank" class="flex items-center justify-between bg-white border-2 border-gray-200 text-gray-700 p-4 rounded font-bold hover:border-gray-400 transition">
+                            <span>Shop All in Category</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Configuration for each appliance type
+        const config = {
+            fridge: {
+                title: "Refrigerator Sizing",
+                desc: "Enter the max dimensions of your cutout space.",
+                hint: "We subtract 1 inch from Width/Height for air circulation and use Depth to determine if you need Counter-Depth.",
+                icon: "fas fa-snowflake"
+            },
+            microwave: {
+                title: "Microwave Sizing",
+                desc: "Enter the width of the space (usually 30\") or your current unit.",
+                hint: "Over-the-Range microwaves are typically 30 inches wide. Countertop models vary greatly.",
+                icon: "fas fa-microchip"
+            },
+            stove: {
+                title: "Stove / Range Sizing",
+                desc: "Measure the width of the opening between cabinets.",
+                hint: "Standard widths are 30 inches or 36 inches. Slide-in ranges require precise countertop fit.",
+                icon: "fas fa-burn"
+            },
+            dishwasher: {
+                title: "Dishwasher Sizing",
+                desc: "Measure the width of the cabinet opening.",
+                hint: "Standard dishwashers fit a 24-inch opening. Compact models fit an 18-inch opening.",
+                icon: "fas fa-sink"
+            }
+        };
+
+        function getCurrentMode() {
+            return document.querySelector('input[name="appliance"]:checked').value;
+        }
+
+        function updateMode() {
+            const mode = getCurrentMode();
+            const data = config[mode];
+
+            // Update UI Text
+            document.getElementById('header-title').innerText = data.title;
+            document.getElementById('header-desc').innerText = data.desc;
+            document.getElementById('hint-text').innerText = data.hint;
+            
+            // Hide results when switching
+            document.getElementById('results-panel').classList.add('hidden');
+        }
+
+        function findMatches() {
+            const mode = getCurrentMode();
+            const h = parseFloat(document.getElementById('height').value);
+            const w = parseFloat(document.getElementById('width').value);
+            const d = parseFloat(document.getElementById('depth').value);
+            
+            if (!w) {
+                alert("Please enter at least the Width.");
+                return;
+            }
+
+            let category = "";
+            let searchQuery = "";
+            let generalQuery = "";
+
+            // --- LOGIC ENGINE ---
+
+            if (mode === 'fridge') {
+                // Fridge Logic: -1 inch for air
+                const safeW = Math.floor(w - 1);
+                
+                // Determine Width Class
+                if (w >= 35.5) category = "36-Inch Wide";
+                else if (w >= 32.5) category = "33-Inch Wide";
+                else if (w >= 29.5) category = "30-Inch Wide";
+                else category = `${safeW}-Inch Wide`;
+
+                // Determine Depth Class
+                let depthTerm = "Standard Depth";
+                if (d && d <= 29) depthTerm = "Counter Depth"; // rough heuristic
+
+                category += ` (${depthTerm})`;
+                searchQuery = `refrigerator ${safeW} inch wide ${depthTerm}`;
+                generalQuery = `refrigerator ${depthTerm}`;
+
+            } else if (mode === 'microwave') {
+                // Microwave Logic
+                // Usually categorized by OTR (30") vs Countertop
+                if (w >= 29 && w <= 31) {
+                    category = "30-Inch Over-the-Range";
+                    searchQuery = "over the range microwave 30 inch";
+                } else if (w < 25) {
+                    category = "Compact / Countertop";
+                    searchQuery = `countertop microwave ${Math.floor(w)} inch wide`;
+                } else {
+                    category = `${w}-Inch Microwave`;
+                    searchQuery = `microwave ${w} inch wide`;
+                }
+                generalQuery = "microwave";
+
+            } else if (mode === 'stove') {
+                // Stove Logic: Snap to standard sizes
+                // Standards: 20, 24, 30, 36, 48
+                if (w >= 47) { category = "48-Inch Pro Range"; searchQuery = "48 inch range"; }
+                else if (w >= 35) { category = "36-Inch Range"; searchQuery = "36 inch range"; }
+                else if (w >= 29) { category = "30-Inch Standard Range"; searchQuery = "30 inch range"; }
+                else if (w >= 23) { category = "24-Inch Apartment Range"; searchQuery = "24 inch range"; }
+                else { category = "Compact Range"; searchQuery = `range ${Math.floor(w)} inch`; }
+                
+                generalQuery = "range stove";
+
+            } else if (mode === 'dishwasher') {
+                // Dishwasher Logic: 18 vs 24
+                if (w >= 23) {
+                    category = "Standard 24-Inch";
+                    searchQuery = "built in dishwasher 24 inch";
+                } else {
+                    category = "Compact 18-Inch";
+                    searchQuery = "dishwasher 18 inch";
+                }
+                generalQuery = "dishwasher";
+            }
+
+            // --- UPDATE UI ---
+            document.getElementById('result-category').innerText = category;
+            document.getElementById('search-preview').innerText = searchQuery;
+
+            // Update Links
+            const baseUrl = "https://www.homedepot.com/s/";
+            document.getElementById('btn-shop-exact').href = baseUrl + encodeURIComponent(searchQuery);
+            document.getElementById('btn-shop-all').href = baseUrl + encodeURIComponent(generalQuery);
+
+            // Show
+            const panel = document.getElementById('results-panel');
+            panel.classList.remove('hidden');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>
